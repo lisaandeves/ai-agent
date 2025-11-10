@@ -4,7 +4,7 @@ from google.genai import types
 
 schema_run_python_file = types.FunctionDeclaration(
     name="run_python_file",
-    description="Runs a python file at the specified file path, constrained to the working directory.",
+    description="Runs a python file at the specified file path with the given arguments, constrained to the working directory. If no arguments are given, run it without arguments.",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
@@ -14,7 +14,7 @@ schema_run_python_file = types.FunctionDeclaration(
             ),
             "args": types.Schema(
                 type=types.Type.STRING,
-                description="The arguments to be passed into the python script.",
+                description="The arguments to be passed into the python script. If no arguments are given, run it without arguments.",
             ),
         },
     ),

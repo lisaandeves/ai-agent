@@ -8,6 +8,7 @@ from functions.get_files_info import schema_get_files_info
 from functions.get_file_content import schema_get_file_content
 from functions.run_python_file import schema_run_python_file
 from functions.write_file import schema_write_file
+from functions.call_function import call_function
 
 system_prompt = """
 You are a helpful AI coding agent.
@@ -24,6 +25,8 @@ All paths you provide should be relative to the working directory. You do not ne
 
 def main():
     load_dotenv()
+
+    is_verbose = "--verbose" in sys.argv
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
     messages = [types.Content(role="user", parts=[types.Part(text=sys.argv[1])])]
@@ -43,11 +46,15 @@ def main():
 
     if response.function_calls:
         for call in response.function_calls:
-            print(f"Calling function: {call.name}({call.args})")
+            result = call_function(call, is_verbose)
+            if not result.parts[0].function_response.response:
+                raise Exception("Bad")
+            elif is_verbose:                
+                print(f"-> {result.parts[0].function_response.response}")
     else:
         print(response.text)
 
-    if "--verbose" in sys.argv:
+    if is_verbose:
         print(f"User prompt: {sys.argv[1]}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
