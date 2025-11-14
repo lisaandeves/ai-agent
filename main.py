@@ -26,6 +26,9 @@ All paths you provide should be relative to the working directory. You do not ne
 def main():
     load_dotenv()
 
+    max_iter = 20
+    current_iter = 0
+
     is_verbose = "--verbose" in sys.argv
     api_key = os.environ.get("GEMINI_API_KEY")
     client = genai.Client(api_key=api_key)
@@ -38,6 +41,14 @@ def main():
         ])
     config = types.GenerateContentConfig(system_instruction=system_prompt, tools=[available_functions])
 
+    while current_iter < max_iter:
+        response = agent_loop(client, config, messages, is_verbose)
+        if not response.function_calls and response.text:
+            break
+        current_iter += 1
+
+
+def agent_loop(client, config, messages, is_verbose):
     try:
         response = client.models.generate_content(model="gemini-2.0-flash-001", contents=messages, config=config)
     except IndexError:
@@ -54,7 +65,7 @@ def main():
             if not result.parts[0].function_response.response:
                 raise Exception("Bad")            
             
-            function_message = result.parts[0].function_response.response
+            function_message = result.parts[0].function_response.response["result"]
 
             if is_verbose:                
                 print(f"-> {function_message}")
@@ -64,14 +75,7 @@ def main():
     else:
         print(response.text)
 
-    if is_verbose:
-        print(f"User prompt: {sys.argv[1]}")
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-
-
-def agent_loop():
-    pass
+    return response
 
 
 if __name__ == "__main__":
