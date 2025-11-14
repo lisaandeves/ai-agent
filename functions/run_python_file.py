@@ -39,7 +39,10 @@ def run_python_file(working_directory, file_path, args=[]):
         return f'Error: Cannot execute "{file_path}" as it is outside the permitted working directory'
     
     if args:
-        all_args = ["python", full_path] + args
+        if type(args) == list:
+            all_args = ["python", full_path] + args
+        elif type(args) == str:
+            all_args = ["python", full_path] + args.split()
     else:
         all_args = ["python", full_path]
     
