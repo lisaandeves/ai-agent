@@ -44,13 +44,23 @@ def main():
         print("Error: prompt not provided")
         sys.exit(1)
 
+    for candidate in response.candidates:
+        messages.append(candidate.content)
+
     if response.function_calls:
         for call in response.function_calls:
             result = call_function(call, is_verbose)
+
             if not result.parts[0].function_response.response:
-                raise Exception("Bad")
-            elif is_verbose:                
-                print(f"-> {result.parts[0].function_response.response}")
+                raise Exception("Bad")            
+            
+            function_message = result.parts[0].function_response.response
+
+            if is_verbose:                
+                print(f"-> {function_message}")
+
+            result_message = types.Content(role="user", parts=[types.Part(text=function_message)])
+            messages.append(result_message)
     else:
         print(response.text)
 
@@ -58,6 +68,10 @@ def main():
         print(f"User prompt: {sys.argv[1]}")
         print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
         print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
+
+
+def agent_loop():
+    pass
 
 
 if __name__ == "__main__":
